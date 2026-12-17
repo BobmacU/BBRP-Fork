@@ -117,6 +117,26 @@ public static class RenderStateNames
 		return true;
 	}
 
+	/// <summary>
+	/// Evaluate a scalar render-state expression using combo values and material parameters. The caller supplies
+	/// material overrides and shader defaults; a missing or non-finite parameter is not silently treated as zero.
+	/// This is independent of variant selection and shader bytecode compilation.
+	/// </summary>
+	internal static bool TryEvaluateMaterial( string state, string expression, IReadOnlyDictionary<string, int> combos,
+		Func<string, float?> materialValues, out int id, out ShaderVariable variable )
+	{
+		id = -1;
+		variable = null;
+		if ( !states.ContainsKey( state ) || materialValues is null || expression is null || expression.Length > 1024 ) return false;
+
+		bool Constant( string name ) => name == "DEFAULT" || TryParse( state, name, out _, out _ );
+		var result = ShaderScalarExpression.Evaluate( expression, combos, materialValues, Constant );
+		if ( result is null || !TryParse( state, result, out id, out variable ) ) return false;
+		if ( float.IsFinite( variable.FloatDefault[0] ) ) return true;
+		variable = null;
+		return false;
+	}
+
 	static bool Named( string value, string[] names, out float number )
 	{
 		var index = Array.IndexOf( names, value );

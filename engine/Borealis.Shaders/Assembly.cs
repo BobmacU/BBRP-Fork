@@ -15,3 +15,4 @@ using System.Runtime.CompilerServices;
 
 [assembly: InternalsVisibleTo( "Borealis.Source2" )]
 [assembly: InternalsVisibleTo( "Borealis.ShaderRuntime" )]
+[assembly: InternalsVisibleTo( "Borealis.Slang" )]
